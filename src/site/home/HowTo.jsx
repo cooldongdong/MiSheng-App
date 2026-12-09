@@ -8,6 +8,7 @@ import PhoneFrame from './PhoneFrame';
 import PlayerScreen from './PlayerScreen';
 import { INK } from './art/palette';
 import { tint } from './tint';
+import Eyebrow from './Eyebrow';
 
 // 第五段：怎麼開始用。兩條路：
 //   Google 試算表＋/create   不用安裝，絕大多數人走這條，所以是預設
@@ -368,6 +369,7 @@ const HowTo = () => {
   return (
     <Box component="section" id="start" sx={{ px: 2, py: { xs: 10, md: 16 } }}>
       <Box ref={ref} sx={{ maxWidth: 1160, mx: 'auto' }}>
+        <Eyebrow section="start" />
         <Typography component="h2" sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary', lineHeight: 1.3 }}>
           兩種開始的方式。
         </Typography>

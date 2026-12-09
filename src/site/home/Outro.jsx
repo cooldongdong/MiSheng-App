@@ -26,7 +26,21 @@ const Outro = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          sx={{ position: 'relative', zIndex: 1, textAlign: 'center', maxWidth: 1160, mx: 'auto' }}
+          sx={{
+            position: 'relative',
+            zIndex: 1,
+            textAlign: 'center',
+            maxWidth: 960,
+            mx: 'auto',
+            // 最後一段包進一張大卡片：一眼看得出「這是結尾、這是要你做的那件事」
+            px: { xs: 3, md: 6 },
+            py: { xs: 6, md: 9 },
+            borderRadius: '28px',
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            boxShadow: '0 30px 60px -40px rgba(38,50,56,.45)',
+          }}
         >
           <Box
             component={motion.div}
@@ -81,13 +95,23 @@ const Outro = () => {
         <PaperClouds progress={still} />
       </Box>
 
-      {/* Footer */}
-      <Box sx={{ px: 2, pb: 5 }}>
+      {/* Footer：一整條深色，頁面到這裡結束。
+          淺色模式是藍灰墨；深色模式整頁已經是深底，再深就看不出來，改用亮一階的面板色 */}
+      <Box
+        sx={(t) => ({
+          px: 2,
+          pb: 5,
+          bgcolor: '#263238',
+          color: 'rgba(255,255,255,.72)',
+          '--footer-ink': '#fff',
+          ...t.applyStyles('dark', { bgcolor: 'background.paper', color: 'text.secondary', '--footer-ink': t.vars.palette.text.primary }),
+        })}
+      >
         <Box
           sx={{
             maxWidth: 1160,
             mx: 'auto',
-            pt: 4,
+            pt: 5,
             display: 'flex',
             flexWrap: 'wrap',
             gap: 2,
@@ -96,18 +120,18 @@ const Outro = () => {
           }}
         >
           <Box>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            <Typography variant="body2" sx={{ color: 'var(--footer-ink)' }}>
               開源專案，歡迎自己拿去用。
             </Typography>
             {/* demo 的角色與對白是 CC BY-NC 4.0，用在首頁就要標出處（見 CLAUDE.md 的授權邊界）。
                 插畫雖然是重畫的，角色仍是 demo 的，所以照樣標。 */}
-            <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mt: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'inherit', opacity: 0.8, display: 'block', mt: 0.5 }}>
               示範畫面的角色與對白取自 demo 遊戲《MiSheng 的多列宇宙》（CC BY-NC 4.0），插畫依原作重繪。
             </Typography>
           </Box>
           <Stack direction="row" spacing={1}>
             {/* 文件擺在 GitHub 前面：要用這個工具的人先需要的是文件，不是原始碼 */}
-            <Button component={Link} href="/docs" startIcon={<MenuBookRoundedIcon />} sx={{ color: 'primary.main', textTransform: 'none' }}>
+            <Button component={Link} href="/docs" startIcon={<MenuBookRoundedIcon />} sx={{ color: 'var(--footer-ink)', textTransform: 'none' }}>
               文件
             </Button>
             <Button
@@ -116,7 +140,7 @@ const Outro = () => {
               target="_blank"
               rel="noreferrer"
               startIcon={<GitHubIcon />}
-              sx={{ color: 'primary.main', textTransform: 'none' }}
+              sx={{ color: 'var(--footer-ink)', textTransform: 'none' }}
             >
               GitHub
             </Button>

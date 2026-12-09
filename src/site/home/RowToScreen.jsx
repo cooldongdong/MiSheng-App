@@ -11,6 +11,7 @@ import MiniSheet from "./MiniSheet";
 import { tint } from "./tint";
 import PhoneFrame from "./PhoneFrame";
 import PlayerScreen from "./PlayerScreen";
+import Eyebrow from "./Eyebrow";
 
 // 第二段：往下捲，一列一列地播。
 //
@@ -229,6 +230,7 @@ const RowToScreen = () => {
             }}
           >
             <Box sx={{ minWidth: 0 }}>
+              <Eyebrow section="how" />
               <Typography
                 component="h2"
                 sx={{

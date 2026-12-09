@@ -12,6 +12,8 @@ import MiniSheet from './MiniSheet';
 import PhoneFrame from './PhoneFrame';
 import PlayerScreen from './PlayerScreen';
 import { tint } from './tint';
+import Eyebrow from './Eyebrow';
+import { BAND } from './sections';
 
 // 第四段：改一格看看。
 //
@@ -192,19 +194,21 @@ const Playground = () => {
   };
 
   return (
-    <Box component="section" id="try" sx={{ px: 2, py: { xs: 10, md: 16 } }}>
+    <Box component="section" id="try" sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
       {/* 標題放進左欄：手機的上緣跟標題切齊，不會在標題右邊空一大塊 */}
       <Box
         sx={{
           maxWidth: 1160,
           mx: 'auto',
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '1fr auto' },
+          // 手機在左：跟上一段（導覽列，手機在右）交替
+          gridTemplateColumns: { xs: '1fr', md: 'auto 1fr' },
           gap: { xs: 5, md: 8 },
           alignItems: 'start',
         }}
       >
         <Box sx={{ minWidth: 0 }}>
+          <Eyebrow section="try" />
           <Typography
             component="h2"
             sx={{
@@ -400,6 +404,7 @@ const Playground = () => {
         <Box
           sx={{
             justifySelf: 'center',
+            order: { md: -1 },
             position: { md: 'sticky' },
             top: { md: 96 },
           }}

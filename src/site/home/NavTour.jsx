@@ -13,6 +13,7 @@ import Mizhiyin from './art/Mizhiyin';
 import DiaryWheel from './art/DiaryWheel';
 import { PropCameraArt, PropImgArt } from './art/PropArt';
 import { tint } from './tint';
+import Eyebrow from './Eyebrow';
 
 // 導覽列那一段：手機下面那一排五顆，各是什麼。
 //
@@ -119,6 +120,7 @@ const NavTour = () => {
         }}
       >
         <Box sx={{ minWidth: 0 }}>
+          <Eyebrow section="navbar" />
           <Typography
             component="h2"
             sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary', lineHeight: 1.3 }}

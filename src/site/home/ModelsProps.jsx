@@ -8,6 +8,8 @@ import { MODELS, MODEL_NOTES, MODEL_PAGES } from './modelNotes';
 import DiaryWheel from './art/DiaryWheel';
 import { PropImgArt, PropCameraArt, PropOverlayArt } from './art/PropArt';
 import { tint } from './tint';
+import Eyebrow from './Eyebrow';
+import { BAND } from './sections';
 
 // 第三段：能做出什麼。
 //
@@ -75,12 +77,14 @@ const Models = () => {
       ref={ref}
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: '1fr auto' },
+        // 手機放左邊：上一段（運作方式）手機在右，左右交替才讀得出這是新的一段
+        gridTemplateColumns: { xs: '1fr', md: 'auto 1fr' },
         gap: { xs: 5, md: 8 },
         alignItems: 'center',
       }}
     >
       <Box>
+        <Eyebrow section="screens" />
         <Typography component="h2" sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary', lineHeight: 1.3 }}>
           八種畫面，
           <br />
@@ -152,7 +156,7 @@ const Models = () => {
         </Box>
       </Box>
 
-      <Box sx={{ justifySelf: 'center' }}>
+      <Box sx={{ justifySelf: 'center', order: { md: -1 } }}>
         <PhoneFrame width={{ xs: 240, md: 280 }}>
           {/* 換畫面的淡入淡出在 PlayerScreen 裡面做：只換遊戲區，導覽列不動 */}
           <PlayerScreen page={MODEL_PAGES[model]} />
@@ -247,7 +251,7 @@ const Props = () => (
 );
 
 const ModelsProps = () => (
-  <Box component="section" id="screens" sx={{ px: 2, py: { xs: 10, md: 16 } }}>
+  <Box component="section" id="screens" sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
     <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
       <Models />
       <Props />

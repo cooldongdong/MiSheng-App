@@ -5,6 +5,7 @@ import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import TocRoundedIcon from '@mui/icons-material/TocRounded';
 import ColorSchemeToggle from '../../shared/ColorSchemeToggle';
 import BrandMark from '../../shared/BrandMark';
+import { SECTIONS } from './sections';
 
 // 頂部導覽列。頁面長到七段之後，第一次來的人需要知道「還有什麼」以及「我在哪」。
 //
@@ -16,14 +17,6 @@ import BrandMark from '../../shared/BrandMark';
 // 不需要一條實心的列壓在上面。
 // 「我在哪」用 IntersectionObserver 量，不聽 scroll——只在跨段時才更新。
 
-const SECTIONS = [
-  { id: 'how', label: '運作方式' },
-  { id: 'screens', label: '畫面與道具' },
-  { id: 'navbar', label: '導覽列' },
-  { id: 'try', label: '試試看' },
-  { id: 'start', label: '開始' },
-  { id: 'why', label: '為什麼' },
-];
 const NAV_H = 56;
 
 const useActiveSection = () => {

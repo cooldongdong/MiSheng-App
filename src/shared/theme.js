@@ -145,7 +145,7 @@ const dark = {
 // 所以差異要在**建之前**就併進去，不能建完再疊。
 export const createAppTheme = (extra = {}) =>
   createTheme({
-  // colorSchemeSelector: 'data' → 產出 [data-mui-color-scheme="dark"] 選擇器，
+  // colorSchemeSelector: 'data' → 產出 :root,[data-light] 與 [data-dark] 兩組選擇器（2026-12 在瀏覽器量過），
   // 值走 CSS 變數。SVG 的 fill/stroke 吃不到 MUI 的 sx token，但吃得到 var(--mui-palette-*)，
   // 這是流程圖那 7 處 SVG 顏色不用在 JS 裡判斷 mode 的關鍵。
   cssVariables: { colorSchemeSelector: 'data' },

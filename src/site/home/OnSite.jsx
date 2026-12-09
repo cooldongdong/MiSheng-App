@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@mui/material';
-import { useInView, useReducedMotion } from 'motion/react';
+import { useInView, useMotionValue, useReducedMotion, useScroll } from 'motion/react';
 import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
 import CameraAltRoundedIcon from '@mui/icons-material/CameraAltRounded';
 import TipsAndUpdatesRoundedIcon from '@mui/icons-material/TipsAndUpdatesRounded';
@@ -8,14 +8,14 @@ import SpellcheckRoundedIcon from '@mui/icons-material/SpellcheckRounded';
 import PhoneFrame from './PhoneFrame';
 import PlayerScreen from './PlayerScreen';
 import Eyebrow from './Eyebrow';
-import PaperBand from './PaperBand';
-import { BAND } from './sections';
+import PaperClouds from './PaperClouds';
+import OldStreet from './art/OldStreet';
 import Libai from './art/Libai';
 import Mizhiyin from './art/Mizhiyin';
 import { PropCameraArt, PropOverlayArt } from './art/PropArt';
 import { tint } from './tint';
 
-// 第二段：為實境而生。
+// 第二段：為實境而生。整頁唯一的視覺高點：背景是一整片疊紙剪的老街夜景（art/OldStreet）。
 //
 // 首頁原本有五段在講同一句話（填試算表，手機就變），卻沒有一段講「為什麼選它」。
 // 這段放的是一般問答遊戲工具沒有、**走到現場玩才用得到**的東西——
@@ -83,6 +83,9 @@ const OnSite = () => {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(true);
+  // 夜景的視差：這一段從進畫面到離開畫面 0→1
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const still = useMotionValue(0); // 下緣紙雲不跟捲動走（理由同 Outro）
 
   // 看得到才自己輪；點過任何一項就交給使用者。差一點的答案那頁要等打完字、跳出框，停久一點
   useEffect(() => {
@@ -97,10 +100,37 @@ const OnSite = () => {
   const page = { ...f.page, badges: { hint: f.key === 'hint' ? 0 : 1 } };
 
   return (
-    <Box component="section" id="onsite" ref={ref} sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
-      <PaperBand seed={2} scraps="right" />
+    <Box
+      component="section"
+      id="onsite"
+      ref={ref}
+      sx={{
+        position: 'relative',
+        // clip 而不是 hidden：hidden 會讓這一段變成捲動容器，右邊手機的 sticky 就失效
+        overflow: 'clip',
+        px: 2,
+        pt: { xs: 14, md: 24 },
+        pb: { xs: '320px', md: '470px' },
+        // 夜空：固定的藍灰墨，深淺模式都一樣（這一段是插畫，不跟著翻，理由見 art/palette.js）
+        background: 'linear-gradient(180deg, #151d22 0%, #1f2b32 45%, #2f414b 100%)',
+      }}
+    >
+      {/* 上緣：頁面的紙雲垂下來蓋住夜空的頂；下緣同一種紙雲把夜景收掉，接回下一段 */}
+      <PaperClouds progress={scrollYProgress} flip sx={{ zIndex: 1 }} />
+      <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: { xs: 340, md: 560 } }}>
+        <OldStreet progress={scrollYProgress} />
+      </Box>
+      {/* 下緣的紙雲要壓得比街面低：它的後兩層是半透明的，蓋到街屋上會讓整排房子發灰 */}
+      <PaperClouds progress={still} sx={{ zIndex: 1, height: { xs: 60, md: 110 } }} />
+
+      {/* 這一段固定是夜色，所以裡面的字、標籤、手機一律用深色模式的 token——
+          theme 的 colorSchemeSelector: 'data' 產出的是 [data-dark]（量過），掛在這一層就只換這一塊 */}
       <Box
+        data-dark=""
         sx={{
+          position: 'relative',
+          zIndex: 2,
+          color: 'text.primary',
           maxWidth: 1160,
           mx: 'auto',
           display: 'grid',

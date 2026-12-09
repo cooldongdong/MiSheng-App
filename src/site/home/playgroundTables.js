@@ -8,7 +8,7 @@
 
 import { REQUIRED_FIELDS } from '../../shared/validator/validateGame.js';
 
-export const CHARACTERS = ['謎之音', '旁白', '玩家.'];
+export const CHARACTERS = ['謎之音', '旁白', '玩家'];
 
 const table = (type, rows) => ({ fields: REQUIRED_FIELDS[type], rows: rows.map(fill(type)) });
 

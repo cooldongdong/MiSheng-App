@@ -25,7 +25,7 @@ const COLUMNS = [
 const ROWS = [
   { rowNo: 2, cells: { model: 'GameStart', speaker: '', text: '' } },
   { rowNo: 3, cells: { model: 'Talk', speaker: '謎之音', text: '你醒啦！' } },
-  { rowNo: 4, cells: { model: 'Talk', speaker: '玩家.', text: '你是誰？我在哪？' } },
+  { rowNo: 4, cells: { model: 'Talk', speaker: '玩家', text: '你是誰？我在哪？' } },
   { rowNo: 5, cells: { model: 'Talk', speaker: '謎之音', text: '我怎麼知道你是誰？你又沒告訴我' } },
   { rowNo: 6, cells: { model: 'Talk', speaker: '謎之音', text: '而且，你是誰不重要…' } },
 ];

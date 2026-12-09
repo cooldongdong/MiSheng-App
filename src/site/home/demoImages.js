@@ -6,5 +6,6 @@
 export const STRAIGHT = {
   謎之音: 'mizhiyin.jpg',
   旁白: 'pangbai-s.jpg',
-  '玩家.': 'bg2.jpg',
+  // demo 的 character 表裡寫的是「玩家.」（帶一個點）；首頁照 Dong 的意思寫「玩家」就好
+  玩家: 'bg2.jpg',
 };

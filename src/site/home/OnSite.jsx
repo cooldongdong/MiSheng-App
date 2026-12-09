@@ -1,0 +1,211 @@
+import { useEffect, useRef, useState } from 'react';
+import { Box, Typography } from '@mui/material';
+import { useInView, useReducedMotion } from 'motion/react';
+import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
+import CameraAltRoundedIcon from '@mui/icons-material/CameraAltRounded';
+import TipsAndUpdatesRoundedIcon from '@mui/icons-material/TipsAndUpdatesRounded';
+import SpellcheckRoundedIcon from '@mui/icons-material/SpellcheckRounded';
+import PhoneFrame from './PhoneFrame';
+import PlayerScreen from './PlayerScreen';
+import Eyebrow from './Eyebrow';
+import PaperBand from './PaperBand';
+import { BAND } from './sections';
+import Libai from './art/Libai';
+import Mizhiyin from './art/Mizhiyin';
+import { PropCameraArt, PropOverlayArt } from './art/PropArt';
+import { tint } from './tint';
+
+// 第二段：為實境而生。
+//
+// 首頁原本有五段在講同一句話（填試算表，手機就變），卻沒有一段講「為什麼選它」。
+// 這段放的是一般問答遊戲工具沒有、**走到現場玩才用得到**的東西——
+// 它們原本散在「道具」「導覽列」兩段的小字裡（那兩段已拿掉，細節回到文件）。
+//
+// 每一項對應播放器真的做得到的事（docs/sheet/prop.md、hint.md、mission.md）：
+//   掃碼開玩      不用下載 App、不用註冊
+//   道具對準現場  Camera／Overlay
+//   提示自己來    hint 的 timer＋導覽列紅點
+//   差一點的答案  mission 的 similarAnswer
+// 內容只用首頁已經出現過的「旁白的字謎」，不放 demo 後面幾關的東西。
+
+const FEATURES = [
+  {
+    key: 'qr',
+    Icon: QrCode2RoundedIcon,
+    title: '掃一下就開玩',
+    note: '不用下載 App、不用註冊。QR code 印出來貼在現場，玩家拿手機一掃，遊戲直接在瀏覽器打開。',
+    page: { model: 'GameStart', title: 'MiSheng 的多列宇宙', art: Libai },
+  },
+  {
+    key: 'props',
+    Icon: CameraAltRoundedIcon,
+    title: '道具拿去對準現場',
+    note: '相機套上你做的框，或把半透明的圖疊在相機畫面上，對準牆上的匾額、地上的紋路。現場本身就是謎題的一部分。',
+    page: {
+      model: 'PropPage',
+      props: [
+        { title: '透明片', Art: PropOverlayArt },
+        { title: '相機框', Art: PropCameraArt },
+      ],
+    },
+  },
+  {
+    key: 'hint',
+    Icon: TipsAndUpdatesRoundedIcon,
+    title: '卡住了，提示自己會來',
+    note: '提示可以設定進關幾分鐘後自動打開，導覽列冒出紅點提醒。卡關的隊伍不會一直卡在原地。',
+    page: {
+      model: 'HintPage',
+      hints: [
+        { speaker: '旁白', text: '先把「牛」寫出來，看看尾巴在哪裡。' },
+        { locked: true, minutes: 3 },
+      ],
+    },
+  },
+  {
+    key: 'similar',
+    Icon: SpellcheckRoundedIcon,
+    title: '差一點的答案，有不一樣的回應',
+    note: '玩家打了很接近的答案，跟他說差在哪裡，而不是一句「答錯了」。卡關的地方，變成引導的地方。',
+    page: {
+      model: 'MissionAnswerInput',
+      title: '旁白的字謎',
+      art: Mizhiyin,
+      input: '牛',
+      feedback: '方向對了！牛的尾巴被咬掉之後，還剩下什麼？別忘了那一口。',
+    },
+  },
+];
+
+const OnSite = () => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { amount: 0.4 });
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [auto, setAuto] = useState(true);
+
+  // 看得到才自己輪；點過任何一項就交給使用者。差一點的答案那頁要等打完字、跳出框，停久一點
+  useEffect(() => {
+    if (!auto || !inView || reduce) return undefined;
+    const ms = FEATURES[i].key === 'similar' ? 6500 : 4200;
+    const id = setTimeout(() => setI((n) => (n + 1) % FEATURES.length), ms);
+    return () => clearTimeout(id);
+  }, [i, auto, inView, reduce]);
+
+  const f = FEATURES[i];
+  // 提示那一項以外，導覽列的提示鈕掛著紅點：跟「自己會來」那句對得上
+  const page = { ...f.page, badges: { hint: f.key === 'hint' ? 0 : 1 } };
+
+  return (
+    <Box component="section" id="onsite" ref={ref} sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
+      <PaperBand seed={2} scraps="right" />
+      <Box
+        sx={{
+          maxWidth: 1160,
+          mx: 'auto',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: '1fr auto' },
+          gap: { xs: 5, md: 8 },
+          alignItems: 'start',
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Eyebrow section="onsite" />
+          <Typography
+            component="h2"
+            sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary', lineHeight: 1.3 }}
+          >
+            做給走到現場
+            <br />
+            玩的遊戲。
+          </Typography>
+          <Typography sx={{ color: 'text.secondary', mt: 2, lineHeight: 1.9, maxWidth: 560 }}>
+            實境解謎的玩家站在街上、廟前、車站裡，手上只有一支手機。這幾件事，謎生都幫你想好了。
+          </Typography>
+
+          <Box
+            component="ul"
+            role="tablist"
+            aria-label="為實境設計的功能"
+            sx={{ listStyle: 'none', p: 0, m: 0, mt: 5, maxWidth: 560 }}
+          >
+            {FEATURES.map(({ key, Icon, title, note }, n) => {
+              const on = n === i;
+              return (
+                <Box component="li" key={key} sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
+                  <Box
+                    component="button"
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => {
+                      setI(n);
+                      setAuto(false);
+                    }}
+                    sx={{
+                      all: 'unset',
+                      boxSizing: 'border-box',
+                      cursor: 'pointer',
+                      width: '100%',
+                      display: 'grid',
+                      gridTemplateColumns: '40px 1fr',
+                      columnGap: 1.75,
+                      alignItems: 'center',
+                      py: 2,
+                      color: on ? 'text.primary' : 'text.secondary',
+                      transition: 'color 200ms',
+                      '&:hover': { color: 'text.primary' },
+                      '&:focus-visible': { outline: '2px solid', outlineColor: 'secondary.main', outlineOffset: 2 },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: '12px',
+                        display: 'grid',
+                        placeItems: 'center',
+                        bgcolor: on ? 'secondary.main' : tint('secondary', 0.1),
+                        color: on ? 'secondary.contrastText' : 'secondary.main',
+                        transition: 'background-color 200ms, color 200ms',
+                      }}
+                    >
+                      <Icon sx={{ fontSize: 22 }} />
+                    </Box>
+                    <Box component="span" sx={{ fontWeight: on ? 800 : 600, fontSize: '1.1rem' }}>
+                      {title}
+                    </Box>
+                    {/* 說明只展開選中的那一項：高度用 grid 0fr→1fr 撐，不量高度 */}
+                    <Box
+                      sx={{
+                        gridColumn: 2,
+                        display: 'grid',
+                        gridTemplateRows: on ? '1fr' : '0fr',
+                        transition: 'grid-template-rows 300ms ease',
+                      }}
+                    >
+                      <Box sx={{ overflow: 'hidden' }}>
+                        <Typography sx={{ pt: 0.75, color: 'text.secondary', lineHeight: 1.8, fontSize: '0.95rem' }}>
+                          {note}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </Box>
+                </Box>
+              );
+            })}
+          </Box>
+        </Box>
+
+        <Box sx={{ justifySelf: 'center', position: { md: 'sticky' }, top: { md: 96 } }}>
+          <PhoneFrame width={{ xs: 250, md: 280 }}>
+            {/* 不給 key：只讓遊戲區換頁，導覽列留在原地（PlayerScreen 裡照 model 淡入淡出）*/}
+            <PlayerScreen page={page} />
+          </PhoneFrame>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+
+export default OnSite;

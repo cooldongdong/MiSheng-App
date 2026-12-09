@@ -269,6 +269,7 @@ const MissionTitleText = ({ title }) => (
 MissionTitleText.propTypes = { title: PropTypes.string };
 
 // 輸入框裡的字一個一個打進去（假裝玩家在打）
+const TYPE_IN_MS = 250; // 輸入框裡一個字一個字打出來的速度
 const useTypeIn = (text, delay) => {
   const reduce = useReducedMotion();
   const [n, setN] = useState(reduce ? text.length : 0);
@@ -280,7 +281,7 @@ const useTypeIn = (text, delay) => {
     setN(0);
     let id;
     const start = setTimeout(() => {
-      id = setInterval(() => setN((v) => (v >= text.length ? v : v + 1)), 250);
+      id = setInterval(() => setN((v) => (v >= text.length ? v : v + 1)), TYPE_IN_MS);
     }, delay);
     return () => {
       clearTimeout(start);
@@ -661,6 +662,50 @@ const ArticleCard = ({ title, text }) => (
 );
 ArticleCard.propTypes = { title: PropTypes.string, text: PropTypes.string };
 
+// common/MissionFeedbackDialog.jsx：送出答案之後跳出來的框。
+// 打到 similarAnswer 時標題是「提示」、內容是創作者寫的那句話（MissionAnswerInputModel.jsx）。
+// 等輸入框打完字、「送出」之後才出現
+const FeedbackDialog = ({ text, after }) => {
+  const reduce = useReducedMotion();
+  const [open, setOpen] = useState(reduce);
+  useEffect(() => {
+    if (reduce) return undefined;
+    const id = setTimeout(() => setOpen(true), after);
+    return () => clearTimeout(id);
+  }, [after, reduce]);
+  if (!open) return null;
+  return (
+    <Box
+      component={motion.div}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+      sx={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 3,
+        bgcolor: "rgba(0, 0, 0, 0.5)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Paper elevation={24} sx={{ m: "32px", borderRadius: "4px", maxWidth: "calc(100% - 64px)", textAlign: "left" }}>
+        <Typography variant="h6" sx={{ p: "16px 24px" }}>
+          提示
+        </Typography>
+        <Typography sx={{ px: "24px", pb: "20px" }}>{text}</Typography>
+        <Box sx={{ p: "8px", display: "flex", justifyContent: "flex-end" }}>
+          <Button color="primary" tabIndex={-1}>
+            關閉
+          </Button>
+        </Box>
+      </Paper>
+    </Box>
+  );
+};
+FeedbackDialog.propTypes = { text: PropTypes.string, after: PropTypes.number };
+
 // common/HintAccordion.jsx＋HintContent.jsx＋LockedHintButton.jsx。
 // 鎖著的那則：MUI Accordion 把第一個子元素當標題列，所以真的播放器上只看得到那顆解鎖鈕
 const HintItem = ({ n, hint }) =>
@@ -806,6 +851,12 @@ const MODELS = {
           <AnswerInput value={page.input} delay={1800} />
         </BottomBox>
       </Layer>
+      {page.feedback && (
+        <FeedbackDialog
+          text={page.feedback}
+          after={1800 + (page.input || "").length * TYPE_IN_MS + 700}
+        />
+      )}
     </Surface>
   ),
   // ImgModel → ZoomableImage（zoomInFab='center'）

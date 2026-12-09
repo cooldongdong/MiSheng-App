@@ -13,10 +13,11 @@ import PhoneFrame from './PhoneFrame';
 import PlayerScreen from './PlayerScreen';
 import { tint } from './tint';
 import Eyebrow from './Eyebrow';
-import PaperBand from './PaperBand';
-import { BAND } from './sections';
 
-// 第四段：改一格看看。
+// 第一段：怎麼做。改一格看看。
+//
+// 原本前面還有一段「一列，就是一個畫面」（捲動敘事，一列一列播），跟 hero、這一段講的是同一句話。
+// 首頁重排時把它併進來：hero 已經演過「一列飛進手機」，這裡讓人自己動手改，順便看填錯會被擋下。
 //
 // 第一版太複雜：兩張表、四格可改、手機要按 Next 再解謎、一顆會輪流換錯法的按鈕。
 // Dong 的回饋是「不是很好理解要怎麼操作」——問題不在功能少，在**每一步要做什麼沒有寫在旁邊**。
@@ -195,22 +196,21 @@ const Playground = () => {
   };
 
   return (
-    <Box component="section" id="try" sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
-      <PaperBand seed={7} scraps="left" />
+    <Box component="section" id="how" sx={{ px: 2, py: { xs: 10, md: 16 } }}>
       {/* 標題放進左欄：手機的上緣跟標題切齊，不會在標題右邊空一大塊 */}
       <Box
         sx={{
           maxWidth: 1160,
           mx: 'auto',
           display: 'grid',
-          // 手機在左：跟上一段（導覽列，手機在右）交替
+          // 手機在左：hero 的手機在右，這段交替
           gridTemplateColumns: { xs: '1fr', md: 'auto 1fr' },
           gap: { xs: 5, md: 8 },
           alignItems: 'start',
         }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <Eyebrow section="try" />
+          <Eyebrow section="how" />
           <Typography
             component="h2"
             sx={{
@@ -220,7 +220,7 @@ const Playground = () => {
               lineHeight: 1.3,
             }}
           >
-            改一格，手機就跟著變。
+            寫試算表，就是在做遊戲。
           </Typography>
           <Typography
             sx={{
@@ -231,7 +231,7 @@ const Playground = () => {
               maxWidth: 560,
             }}
           >
-            這是一份試算表的其中一列。動手改改看。
+            一列就是手機上的一個畫面。這是其中一列，動手改改看；填錯了，它會告訴你錯在哪一格。
           </Typography>
 
           <Stack spacing={1}>

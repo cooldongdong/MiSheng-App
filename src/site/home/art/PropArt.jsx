@@ -5,7 +5,7 @@ import { INK } from './palette';
 import { PaperScene, Sheet } from './paperKit';
 import { roughCircle, cloudBand } from './paperUtils';
 
-// 三種道具的示意插畫（第四種 Wheel 用 DiaryWheel）。每一張只演「這個道具在幹嘛」：
+// 三種道具的示意插畫（第四種 Wheel 首頁目前沒有用到）。每一張只演「這個道具在幹嘛」：
 //   Img      一張圖：點一下，放大
 //   Camera   拍一張帶走：取景框＋你做的框 → 喀嚓 → 一張照片滑出來
 //   Overlay  數位透明片：半透明的片子慢慢對準牆上的圖，對上了，藏起來的符號就完整了

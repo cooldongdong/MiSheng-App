@@ -168,40 +168,37 @@ const Models = () => {
 
 // 四種道具：照 docs/sheet/prop.md 的說法
 const PROPS = [
-  { type: 'Wheel', note: '疊起來的圖層可以轉。轉到對的位置，才看得懂。', Art: DiaryWheel, area: 'wheel' },
-  { type: 'Img', note: '一張圖。玩家可以點開放大、雙指縮放。', Art: PropImgArt, area: 'img' },
-  { type: 'Camera', note: '打開相機，套上你做的框，拍一張帶走。', Art: PropCameraArt, area: 'camera' },
+  { type: 'Wheel', note: '疊起來的圖層可以轉。轉到對的位置，才看得懂。', Art: DiaryWheel },
+  { type: 'Img', note: '一張圖。玩家可以點開放大、雙指縮放。', Art: PropImgArt },
+  { type: 'Camera', note: '打開相機，套上你做的框，拍一張帶走。', Art: PropCameraArt },
   {
     type: 'Overlay',
     note: '半透明的圖疊在相機畫面上，拿去對準現場帶不走的東西。',
     Art: PropOverlayArt,
-    area: 'overlay',
   },
 ];
 
 const Props = () => (
-  <Box sx={{ mt: { xs: 12, md: 18 } }}>
-    <Typography component="h2" sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary', lineHeight: 1.3 }}>
+  <Box sx={{ mt: { xs: 10, md: 12 } }}>
+    {/* 這一段裡的小標（h3）：比段落大標小一階，讀起來才是「畫面與道具」的下半，不是新的一段 */}
+    <Typography component="h3" sx={{ fontWeight: 900, fontSize: { xs: '1.35rem', md: '1.8rem' }, color: 'text.primary', lineHeight: 1.3 }}>
       每一關，還能放道具。
     </Typography>
     <Typography sx={{ color: 'text.secondary', mt: 2, lineHeight: 1.9, maxWidth: 560 }}>
       prop 表的 type 欄有四種值。玩家在那一關的「道具」頁看得到。
     </Typography>
 
-    {/* 拼貼：Wheel 佔左邊兩列高，Overlay 佔右下兩欄寬。格數＝道具數，沒有空格 */}
+    {/* 四張一樣大的小卡排成一列。原本是 Wheel 佔兩列高的拼貼，整段因此長到快兩個螢幕，
+        Dong 的回饋是「區塊太大」；道具在這裡只是「八種畫面」的補充，不該比主角還大 */}
     <Box
       sx={{
-        mt: 5,
+        mt: 4,
         display: 'grid',
-        gap: 2.5,
-        gridTemplateColumns: { xs: '1fr', md: '1.25fr 1fr 1fr' },
-        gridTemplateAreas: {
-          xs: '"wheel" "img" "camera" "overlay"',
-          md: '"wheel img camera" "wheel overlay overlay"',
-        },
+        gap: 2,
+        gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' },
       }}
     >
-      {PROPS.map(({ type, note, Art, area }, n) => (
+      {PROPS.map(({ type, note, Art }, n) => (
         <Box
           key={type}
           component={motion.div}
@@ -210,7 +207,6 @@ const Props = () => (
           viewport={{ once: true, amount: 0.3 }}
           transition={{ delay: n * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           sx={{
-            gridArea: area,
             display: 'flex',
             flexDirection: 'column',
             borderRadius: '20px',
@@ -221,12 +217,12 @@ const Props = () => (
           }}
         >
           {/* 插畫整張放進格子（contain）。留白處不會露出方框：插畫的底紙本來就往畫布外多鋪了一圈 */}
-          <Box sx={{ position: 'relative', flex: 1, minHeight: { xs: 240, md: area === 'wheel' ? 440 : 230 } }}>
+          <Box sx={{ position: 'relative', height: { xs: 130, md: 170 } }}>
             <Box sx={{ position: 'absolute', inset: 0 }}>
               <Art fit="contain" />
             </Box>
           </Box>
-          <Box sx={{ p: 2.5 }}>
+          <Box sx={{ p: 2 }}>
             <Box
               component="code"
               sx={{
@@ -242,7 +238,7 @@ const Props = () => (
             >
               type = {type}
             </Box>
-            <Typography sx={{ color: 'text.primary', mt: 1.25, lineHeight: 1.8 }}>{note}</Typography>
+            <Typography sx={{ color: 'text.secondary', mt: 1, lineHeight: 1.7, fontSize: '0.9rem' }}>{note}</Typography>
           </Box>
         </Box>
       ))}

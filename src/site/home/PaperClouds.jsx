@@ -57,11 +57,14 @@ const PaperClouds = ({ progress, flip = false, sx }) => {
       right: 0,
       height: { xs: 90, md: 170 },
       pointerEvents: 'none',
+      // 只裁左右、不裁上下：svg 是 slice（鋪滿），螢幕比 1440 寬時圖會放大，上緣超出框。
+      // 以前那一截直接被裁掉，雲的弧頂就變成一條直線（Dong：「雲被不自然地切掉」）
+      overflowX: 'clip',
       ...(flip ? { top: 0, transform: 'scaleY(-1)' } : { bottom: 0 }),
       ...sx,
     }}
   >
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" width="100%" height="100%" style={{ overflow: 'visible', display: 'block' }}>
       <defs>
         <filter id={fid} x="-5%" y="-30%" width="110%" height="160%">
           <feDropShadow dx="0" dy="-3" stdDeviation="5" floodColor="#263238" floodOpacity="0.12" />

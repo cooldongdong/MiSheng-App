@@ -195,7 +195,7 @@ Layer.propTypes = { progress: PropTypes.object, lift: PropTypes.number, children
 const OldStreet = ({ progress }) => {
   const fid = `os${useId().replace(/:/g, '')}`;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden style={{ display: 'block' }}>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden style={{ display: 'block', overflow: 'visible' }}>
       <defs>
         <filter id="os-glow" x="-100%" y="-100%" width="300%" height="300%">
           <feGaussianBlur stdDeviation="8" />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@mui/material';
-import { useInView, useMotionValue, useReducedMotion, useScroll } from 'motion/react';
+import { useInView, useReducedMotion, useScroll } from 'motion/react';
 import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
 import CameraAltRoundedIcon from '@mui/icons-material/CameraAltRounded';
 import TipsAndUpdatesRoundedIcon from '@mui/icons-material/TipsAndUpdatesRounded';
@@ -8,7 +8,7 @@ import SpellcheckRoundedIcon from '@mui/icons-material/SpellcheckRounded';
 import PhoneFrame from './PhoneFrame';
 import PlayerScreen from './PlayerScreen';
 import Eyebrow from './Eyebrow';
-import PaperClouds from './PaperClouds';
+import CloudEdge from './CloudEdge';
 import OldStreet from './art/OldStreet';
 import Libai from './art/Libai';
 import Mizhiyin from './art/Mizhiyin';
@@ -27,6 +27,8 @@ import { tint } from './tint';
 //   提示自己來    hint 的 timer＋導覽列紅點
 //   差一點的答案  mission 的 similarAnswer
 // 內容只用首頁已經出現過的「旁白的字謎」，不放 demo 後面幾關的東西。
+
+const PAGE = 'var(--mui-palette-background-default)'; // 頁面底色：前後段落的那張紙
 
 const FEATURES = [
   {
@@ -85,7 +87,6 @@ const OnSite = () => {
   const [auto, setAuto] = useState(true);
   // 夜景的視差：這一段從進畫面到離開畫面 0→1
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const still = useMotionValue(0); // 下緣紙雲不跟捲動走（理由同 Outro）
 
   // 看得到才自己輪；點過任何一項就交給使用者。差一點的答案那頁要等打完字、跳出框，停久一點
   useEffect(() => {
@@ -115,13 +116,12 @@ const OnSite = () => {
         background: 'linear-gradient(180deg, #151d22 0%, #1f2b32 45%, #2f414b 100%)',
       }}
     >
-      {/* 上緣：頁面的紙雲垂下來蓋住夜空的頂；下緣同一種紙雲把夜景收掉，接回下一段 */}
-      <PaperClouds progress={scrollYProgress} flip sx={{ zIndex: 1 }} />
+      {/* 上緣：上一段的紙垂下來蓋住夜空的頂；下緣同一張紙從街面底下長上來，接回下一段 */}
+      <CloudEdge side="top" fill={PAGE} seed={4} />
       <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: { xs: 340, md: 560 } }}>
         <OldStreet progress={scrollYProgress} />
       </Box>
-      {/* 下緣的紙雲要壓得比街面低：它的後兩層是半透明的，蓋到街屋上會讓整排房子發灰 */}
-      <PaperClouds progress={still} sx={{ zIndex: 1, height: { xs: 60, md: 110 } }} />
+      <CloudEdge side="bottom" fill={PAGE} seed={9} height={{ xs: 28, md: 48 }} />
 
       {/* 這一段固定是夜色，所以裡面的字、標籤、手機一律用深色模式的 token——
           theme 的 colorSchemeSelector: 'data' 產出的是 [data-dark]（量過），掛在這一層就只換這一塊 */}

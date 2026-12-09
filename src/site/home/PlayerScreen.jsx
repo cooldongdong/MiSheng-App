@@ -604,6 +604,63 @@ ZoomCard.propTypes = {
   height: PropTypes.number,
 };
 
+// common/ArticleCard.jsx：故事頁裡收進來的長文。卡片只露開頭，底下淡出，右下一顆放大鈕
+const ArticleCard = ({ title, text }) => (
+  <Paper
+    elevation={10}
+    sx={{
+      borderRadius: "10px",
+      position: "relative",
+      backgroundImage: "none",
+      border: 1,
+      borderColor: "divider",
+      textAlign: "left",
+      flexShrink: 0,
+    }}
+  >
+    <Box sx={{ maxHeight: 220, overflow: "hidden", p: 2.5 }}>
+      <Typography
+        variant="h6"
+        align="left"
+        sx={{ fontWeight: 700, mb: 1.5, color: "text.primary" }}
+      >
+        {title}
+      </Typography>
+      <Typography variant="body2" sx={{ lineHeight: 1.9 }}>
+        {text}
+      </Typography>
+    </Box>
+    <Box
+      sx={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 72,
+        borderRadius: "0 0 10px 10px",
+        background: (t) =>
+          `linear-gradient(to bottom, transparent, ${t.vars.palette.background.paper})`,
+        pointerEvents: "none",
+      }}
+    />
+    <Fab
+      size="small"
+      tabIndex={-1}
+      sx={{
+        position: "absolute",
+        right: 10,
+        bottom: 10,
+        backgroundColor: "#fff",
+        color: "#37474F",
+        "&:hover": { backgroundColor: "#fff" },
+      }}
+    >
+      <OpenInFullRoundedIcon />
+    </Fab>
+  </Paper>
+);
+ArticleCard.propTypes = { title: PropTypes.string, text: PropTypes.string };
+
 // common/HintAccordion.jsx＋HintContent.jsx＋LockedHintButton.jsx。
 // 鎖著的那則：MUI Accordion 把第一個子元素當標題列，所以真的播放器上只看得到那顆解鎖鈕
 const HintItem = ({ n, hint }) =>
@@ -875,11 +932,16 @@ const MODELS = {
       ))}
     </TabPage>
   ),
+  // 故事頁：story 表的圖排前面，rundown 勾了 story 欄的 Article／Img 排後面（StoryPage.jsx）
   StoryPage: ({ page }) => (
     <TabPage title="故事">
-      {page.stories.map((p) => (
-        <ZoomCard key={p.title} {...p} height={260} />
-      ))}
+      {page.stories.map((p) =>
+        p.text ? (
+          <ArticleCard key={p.title} {...p} />
+        ) : (
+          <ZoomCard key={p.title} {...p} height={200} />
+        ),
+      )}
     </TabPage>
   ),
 };
@@ -914,12 +976,13 @@ const NAV_ITEMS = [
   { label: "關卡", Icon: StorageRoundedIcon },
   { label: "道具", Icon: HomeRepairServiceRoundedIcon },
   { label: "解謎", Icon: QuestionAnswerRoundedIcon, primary: true },
-  { label: "提示", Icon: TipsAndUpdatesRoundedIcon },
-  { label: "故事", Icon: AutoStoriesRoundedIcon },
+  { label: "提示", Icon: TipsAndUpdatesRoundedIcon, badgeKey: "hint" },
+  { label: "故事", Icon: AutoStoriesRoundedIcon, badgeKey: "story" },
 ];
 
 // onNav 有給＝這支手機的導覽列真的能按（導覽列那一段）；沒給就只是長相，不搶 tab 焦點
-const NavBar = ({ value, onNav, badge = 0 }) => (
+// badges：提示、故事兩顆的紅點數字（BottomNavigation.jsx 兩顆都有 Badge）
+const NavBar = ({ value, onNav, badges = {} }) => (
   <BottomNavigation
     value={value}
     onChange={onNav ? (e, v) => onNav(v) : undefined}
@@ -931,14 +994,14 @@ const NavBar = ({ value, onNav, badge = 0 }) => (
       overflow: "visible",
     }}
   >
-    {NAV_ITEMS.map(({ label, Icon, primary }) => (
+    {NAV_ITEMS.map(({ label, Icon, primary, badgeKey }) => (
       <BottomNavigationAction
         key={label}
         tabIndex={onNav ? 0 : -1}
         label={label}
         icon={
-          label === "提示" ? (
-            <Badge badgeContent={badge} color="error">
+          badgeKey ? (
+            <Badge badgeContent={badges[badgeKey] || 0} color="error">
               <Icon />
             </Badge>
           ) : (
@@ -953,7 +1016,7 @@ const NavBar = ({ value, onNav, badge = 0 }) => (
 NavBar.propTypes = {
   value: PropTypes.number,
   onNav: PropTypes.func,
-  badge: PropTypes.number,
+  badges: PropTypes.object,
 };
 
 // ── 外殼 ────────────────────────────────────────────────────
@@ -982,7 +1045,7 @@ const useBox = () => {
  *   Img                            art
  *   Article                        title, body（字串＝一段；{ h } ＝小標）
  *   MissionPage／PropPage／HintPage／StoryPage  導覽列的四頁：missions／props／hints／stories
- *   badge：導覽列「提示」上的紅點數字
+ *   badges：導覽列紅點，{ hint, story }
  * onNav：給了導覽列就能按，回傳第幾顆（0–4）
  * children：疊在整個畫面最上面（不跟著縮放），例如「改一格看看」的擋下來遮罩
  */
@@ -1084,7 +1147,7 @@ const PlayerScreen = ({ page, typewriter = true, onNav, children }) => {
               <NavBar
                 value={NAV_OF[page.model] ?? 2}
                 onNav={onNav}
-                badge={page.badge}
+                badges={page.badges}
               />
             </Box>
           </Box>
@@ -1098,7 +1161,7 @@ const PlayerScreen = ({ page, typewriter = true, onNav, children }) => {
 PlayerScreen.propTypes = {
   page: PropTypes.shape({
     model: PropTypes.string.isRequired,
-    badge: PropTypes.number,
+    badges: PropTypes.object,
   }).isRequired,
   typewriter: PropTypes.bool,
   onNav: PropTypes.func,

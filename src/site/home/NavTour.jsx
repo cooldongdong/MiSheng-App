@@ -79,11 +79,18 @@ const TABS = [
     label: '故事',
     table: 'story',
     Icon: AutoStoriesRoundedIcon,
-    note: '過關後收到的劇情圖。玩家可以回頭翻、點開放大。',
-    page: { model: 'StoryPage', stories: [{ title: '回憶 1', Art: PropImgArt }] },
+    note: '過關後收到的劇情圖。rundown 裡勾了 story 欄的長文和圖，解完那一關也會收進來，玩家之後還翻得到。',
+    page: {
+      model: 'StoryPage',
+      stories: [
+        { title: '回憶 1', Art: PropImgArt },
+        { title: '老街導覽', text: '這條街在清代是碼頭邊的米市。左手邊第三間的門楣上，還留著當年商號的木匾。' },
+      ],
+    },
   },
 ];
 const HINT_TAB = 3;
+const STORY_TAB = 4;
 
 const NavTour = () => {
   const ref = useRef(null);
@@ -104,8 +111,9 @@ const NavTour = () => {
     setAuto(false);
   };
   const tab = TABS[i];
-  // 紅點：提示頁以外都掛著 1——玩家一打開提示頁，時間到的那則就被解鎖，紅點跟著消失
-  const page = { ...tab.page, badge: i === HINT_TAB ? 0 : 1 };
+  // 紅點照真的行為：提示是「時間到、還沒看過」的則數，故事是「解完收進來、還沒看過」的篇數。
+  // 打開那一頁就算看過了，所以站在那一頁時它的紅點是 0
+  const page = { ...tab.page, badges: { hint: i === HINT_TAB ? 0 : 1, story: i === STORY_TAB ? 0 : 1 } };
 
   return (
     <Box component="section" id="navbar" ref={ref} sx={{ px: 2, py: { xs: 10, md: 16 } }}>

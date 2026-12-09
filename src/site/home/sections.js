@@ -9,6 +9,7 @@ export const SECTIONS = [
   { id: 'studio', label: '邊做邊玩' },
   { id: 'cases', label: '作品' },
   { id: 'start', label: '開始' },
+  { id: 'faq', label: '常見問題' },
 ]
 
 export const labelOf = (id) => SECTIONS.find((s) => s.id === id)?.label;

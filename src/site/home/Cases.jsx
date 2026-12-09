@@ -1,14 +1,17 @@
+import { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Typography } from '@mui/material';
-import { motion } from 'motion/react';
+import { motion, useScroll } from 'motion/react';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import Eyebrow from './Eyebrow';
-import PaperBand from './PaperBand';
-import { BAND } from './sections';
+import CloudEdge from './CloudEdge';
+import WalkMap from './art/WalkMap';
+import { INK } from './art/palette';
 import { tint } from './tint';
 
-// 第四段：做出來的遊戲。參考 coolmap.tw 的「媒體報導」——講完功能之後，給一段證據。
+// 第四段：做出來的遊戲。背景是一張白天的走讀地圖（art/WalkMap），跟上面的老街夜景一明一暗。
+//參考 coolmap.tw 的「媒體報導」——講完功能之後，給一段證據。
 //
 // 三個都是真的：
 //   樹林福德之路  樹林社大工作坊師生原創，已公開（CC BY-NC-ND 4.0）。內容照社大的遊戲頁
@@ -80,7 +83,16 @@ const Card = ({ title, place, by, note, tags, link, index }) => (
         borderColor: 'divider',
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'secondary.main', fontSize: '0.8rem', fontWeight: 700 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.5,
+          color: 'secondary.main',
+          fontSize: '0.8rem',
+          fontWeight: 700,
+        }}
+      >
         <PlaceRoundedIcon sx={{ fontSize: 16 }} />
         {place}
       </Box>
@@ -102,13 +114,23 @@ const Card = ({ title, place, by, note, tags, link, index }) => (
 
     <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', flex: 1 }}>
       <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: 'text.secondary' }}>{by}</Typography>
-      <Typography sx={{ mt: 1.25, color: 'text.primary', lineHeight: 1.85, fontSize: '0.95rem', flex: 1 }}>{note}</Typography>
+      <Typography sx={{ mt: 1.25, color: 'text.primary', lineHeight: 1.85, fontSize: '0.95rem', flex: 1 }}>
+        {note}
+      </Typography>
       <Box sx={{ mt: 2.5, display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
         {tags.map((t) => (
           <Box
             key={t}
             component="span"
-            sx={{ px: 1, py: 0.25, borderRadius: 99, fontSize: '0.75rem', border: '1px solid', borderColor: 'divider', color: 'text.secondary' }}
+            sx={{
+              px: 1,
+              py: 0.25,
+              borderRadius: 99,
+              fontSize: '0.75rem',
+              border: '1px solid',
+              borderColor: 'divider',
+              color: 'text.secondary',
+            }}
           >
             {t}
           </Box>
@@ -148,27 +170,52 @@ Card.propTypes = {
   index: PropTypes.number,
 };
 
-const Cases = () => (
-  <Box component="section" id="cases" sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
-    <PaperBand seed={12} scraps="left" />
-    <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
-      <Eyebrow section="cases" />
-      <Typography
-        component="h2"
-        sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary', lineHeight: 1.3 }}
+const MAP_PAPER = INK.paper; // 地圖的紙色：上下的紙雲邊用同一個顏色，接起來才是同一張紙
+
+const Cases = () => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  return (
+    <Box
+      component="section"
+      id="cases"
+      ref={ref}
+      sx={{ position: 'relative', px: 2, py: { xs: 12, md: 18 }, bgcolor: MAP_PAPER }}
+    >
+      {/* 這一段是一張白天的地圖：上下緣是地圖那張紙伸出去的紙雲邊 */}
+      <CloudEdge side="top" place="outside" fill={MAP_PAPER} seed={21} />
+      <CloudEdge side="bottom" place="outside" fill={MAP_PAPER} seed={33} />
+      {/* 地圖在上下緣淡進紙色：不淡的話，街道會在段落邊界被切成一條直線，再接上紙雲邊 */}
+      <Box
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          overflow: 'hidden',
+          maskImage: 'linear-gradient(transparent 0, #000 120px, #000 calc(100% - 120px), transparent 100%)',
+        }}
       >
-        已經有人走上街玩了。
-      </Typography>
-      <Typography sx={{ color: 'text.secondary', mt: 2, lineHeight: 1.9, maxWidth: 560 }}>
-        社區大學的學員用它做出走訪六座土地公廟的遊戲。謎生自己，也是從一個實境解謎長出來的。
-      </Typography>
-      <Box sx={{ mt: 5, display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
-        {CASES.map((c, n) => (
-          <Card key={c.title} index={n} {...c} />
-        ))}
+        <WalkMap progress={scrollYProgress} />
+      </Box>
+      {/* 地圖固定是白天，所以裡面的卡片、字一律用淺色模式的 token（同 OnSite 的 data-dark） */}
+      <Box data-light="" sx={{ position: 'relative', zIndex: 2, maxWidth: 1160, mx: 'auto', color: 'text.primary' }}>
+        <Eyebrow section="cases" />
+        <Typography
+          component="h2"
+          sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary', lineHeight: 1.3 }}
+        >
+          已經有人走上街玩了。
+        </Typography>
+        <Typography sx={{ color: 'text.secondary', mt: 2, lineHeight: 1.9, maxWidth: 560 }}>
+          社區大學的學員用它做出走訪六座土地公廟的遊戲。謎生自己，也是從一個實境解謎長出來的。
+        </Typography>
+        <Box sx={{ mt: 5, display: 'grid', gap: 2.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' } }}>
+          {CASES.map((c, n) => (
+            <Card key={c.title} index={n} {...c} />
+          ))}
+        </Box>
       </Box>
     </Box>
-  </Box>
-);
+  );
+};
 
 export default Cases;

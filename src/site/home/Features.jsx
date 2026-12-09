@@ -3,6 +3,7 @@ import { Box, Link, Typography } from '@mui/material';
 import { motion } from 'motion/react';
 import { SheetIcon, PhoneIcon, CloudIcon, OpenIcon } from './art/FeatureIcons';
 import Eyebrow from './Eyebrow';
+import PaperBand from './PaperBand';
 import { BAND } from './sections';
 
 // 第五段：前面沒親手摸到、但第一次來的人會想問的四件事。
@@ -68,6 +69,7 @@ Item.propTypes = {
 
 const Features = () => (
   <Box component="section" id="why" sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
+    <PaperBand seed={12} scraps="right" />
     <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
       <Eyebrow section="why" />
       <Typography component="h2" sx={{ fontWeight: 900, fontSize: { xs: '1.7rem', md: '2.6rem' }, color: 'text.primary' }}>

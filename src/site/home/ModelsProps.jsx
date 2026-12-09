@@ -9,6 +9,7 @@ import DiaryWheel from './art/DiaryWheel';
 import { PropImgArt, PropCameraArt, PropOverlayArt } from './art/PropArt';
 import { tint } from './tint';
 import Eyebrow from './Eyebrow';
+import PaperBand from './PaperBand';
 import { BAND } from './sections';
 
 // 第三段：能做出什麼。
@@ -248,6 +249,7 @@ const Props = () => (
 
 const ModelsProps = () => (
   <Box component="section" id="screens" sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
+    <PaperBand seed={2} scraps="right" />
     <Box sx={{ maxWidth: 1160, mx: 'auto' }}>
       <Models />
       <Props />

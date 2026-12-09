@@ -13,6 +13,7 @@ import PhoneFrame from './PhoneFrame';
 import PlayerScreen from './PlayerScreen';
 import { tint } from './tint';
 import Eyebrow from './Eyebrow';
+import PaperBand from './PaperBand';
 import { BAND } from './sections';
 
 // 第四段：改一格看看。
@@ -195,6 +196,7 @@ const Playground = () => {
 
   return (
     <Box component="section" id="try" sx={{ px: 2, py: { xs: 10, md: 16 }, ...BAND }}>
+      <PaperBand seed={7} scraps="left" />
       {/* 標題放進左欄：手機的上緣跟標題切齊，不會在標題右邊空一大塊 */}
       <Box
         sx={{

@@ -5,6 +5,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { firstPaintGround } from './vite/firstPaintGround.js'
 import { docsCleanUrls } from './vite/docsCleanUrls.js'
+import { siteSeo } from './vite/siteSeo.js'
 
 const root = dirname(fileURLToPath(import.meta.url));
 
@@ -26,6 +27,7 @@ export default defineConfig({
     ...(mobileHttps ? [basicSsl()] : []),
     firstPaintGround(),
     docsCleanUrls(),
+    siteSeo(),
   ],
   // allowedHosts：Vite 6 會擋掉 Host 標頭不在清單裡的請求（防 DNS rebinding），
   // 而 cloudflared 通道進來的 Host 是 xxx.trycloudflare.com——不放行的話它對後端

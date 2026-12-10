@@ -5,6 +5,7 @@ import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import Eyebrow from './Eyebrow';
+import { QA } from './faqData';
 
 // 常見問題。參考 coolmap.tw 首頁最後那一區：看完功能、準備動手之前，人會卡在幾個很實際的問題上
 //（要錢嗎、要寫程式嗎、怎麼讓別人玩到、我的資料去哪了）。
@@ -19,44 +20,6 @@ import Eyebrow from './Eyebrow';
 
 const DOCS = '/docs/';
 const GITHUB_URL = 'https://github.com/cooldongdong/MiSheng-App';
-
-const QA = [
-  {
-    q: '要錢嗎？',
-    a: '不用。謎生是開源軟體（AGPL-3.0），做遊戲、試玩、匯出都免費。要放上網讓別人玩，Cloudflare 或 GitHub Pages 的免費方案就夠了。',
-  },
-  {
-    q: '我不會寫程式，做得出來嗎？',
-    a: '做得出來。會用 Google 試算表就行：一列是一個畫面，填好之後貼到 /create 就能試玩。只有想改播放器本身的人，才需要把程式抓下來。',
-  },
-  {
-    q: '做好了，怎麼讓別人玩到？',
-    a: '在 /create 按「匯出可上架的遊戲」，會拿到一個 zip。把它拖進 Cloudflare 就有一個網址，做成 QR code 印出來貼在現場，玩家一掃就能玩。',
-    link: { href: '/docs/publish/deploy', label: '放上網的步驟' },
-  },
-  {
-    q: '玩家要下載 App 或註冊嗎？',
-    a: '都不用，手機瀏覽器打開就能玩。進度記在玩家自己的手機上，關掉再打開會接著玩。記得填 config 表的 id，那是存檔的名字。',
-  },
-  {
-    q: '我的試算表和圖片會被上傳到別的地方嗎？',
-    a: '不會。/create 是在你的瀏覽器裡讀試算表；選本機資料夾的話，檔案完全不離開你的電腦，關掉網路一樣能試玩。',
-  },
-  {
-    q: '圖片要怎麼放？',
-    a: '貼 Google 雲端硬碟的分享連結就好，權限記得開成「知道連結的人都可以檢視」。遊戲畫面是直立的手機，背景圖用直式 9:16 最剛好。',
-    link: { href: '/docs/sheet/images', label: '圖片怎麼填' },
-  },
-  {
-    q: '看得到玩家卡在哪一關嗎？',
-    a: '可以。玩家進了哪一關、花多久、打錯什麼答案，會自動流進你自己的 Google 試算表，還有一張算好通過率的報表。資料不經過謎生。',
-    link: { href: '/docs/publish/collect', label: '收集玩家的紀錄' },
-  },
-  {
-    q: '做出來的遊戲，版權是誰的？',
-    a: '是你的。劇本、圖、謎題都是你的作品，要用什麼授權由你決定；AGPL 管的只有謎生這套程式本身。',
-  },
-];
 
 const Item = ({ q, a, link, open, onToggle, id }) => (
   <Box component="li" sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>

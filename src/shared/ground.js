@@ -22,7 +22,7 @@ export const GROUND = {
 
 // 哪個入口用哪一種底。vite plugin 與 theme 都看這張表。
 export const GROUND_BY_ENTRY = {
-  'index.html': 'app', // 官網首頁
+  'index.html': 'app', // 官網首頁：搬到 MiSheng-site 了，但它的 <head> 仍呼叫 firstPaintGround 拿這一組
   'create.html': 'app', // 即時轉化
   'demo.html': 'game', // 播放器（build-time 的 demo 遊戲）
   'player.html': 'game', // 獨立播放器（使用者自己部署的那一份）

@@ -12,15 +12,24 @@ npm run lint       # eslint
 npm run validate   # 驗證遊戲資料（scripts/validate.js）
 ```
 
-## 三個入口
+## 入口
 
 Vite 多入口，`vercel.json` 的 `cleanUrls` 讓網址免去 `.html`：
 
-| 網址 | 檔案 | 用途 |
+| 網址 | 來源 | 用途 |
 |---|---|---|
-| `/` | `index.html` | 官網首頁 |
+| `/` | **[MiSheng-site](https://github.com/cooldongdong/MiSheng-site)**（另一個 repo） | 官網首頁 |
 | `/demo` | `demo.html` | 多列宇宙 demo |
 | `/create` | `create.html` | 即時轉化 |
+| `/docs/` | `docs/`（VitePress） | 文件 |
+
+**官網首頁不在這個 repo。** 2026-12 搬到 MiSheng-site（Astro，build 時就 render 成 HTML，為了 SEO；
+也讓想改謎生的人不必穿過官網的程式）。misheng.app 這個網域仍掛在這個 Vercel 專案上，
+`vercel.json` 把 `/`、`/_astro/*`、`/og.png`、`/sitemap-*.xml` 轉給官網專案（misheng-site.vercel.app）。
+官網之後多了新頁面（例如 `/cases`），要回來這裡加一條 rewrite。
+
+MiSheng-site 用 submodule 引用這個 repo 的 `src/shared/`（主題、品牌、深淺色開關、`validateGame`）
+與 `vite/firstPaintGround.js`。**改這些檔案的 export 時，要一起看官網會不會壞。**
 
 ## 資料如何進入遊戲：兩條路徑
 

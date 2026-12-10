@@ -36,9 +36,9 @@ export default defineConfig({
   assetsInclude: ['**/*.csv'], // 允許讀取 .csv 文件
   build: {
     rollupOptions: {
-      // 三個入口：index.html＝官網首頁、demo.html＝播放器（build-time 遊戲）、create.html＝即時轉化
+      // 兩個入口：demo.html＝播放器（build-time 遊戲）、create.html＝即時轉化。
+      // 官網首頁（/）2026-12 搬到 MiSheng-site repo，由 vercel.json 的 rewrite 轉過去
       input: {
-        main: resolve(root, 'index.html'),
         demo: resolve(root, 'demo.html'),
         create: resolve(root, 'create.html'),
       },

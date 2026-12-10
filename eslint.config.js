@@ -6,11 +6,12 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 // ── 依賴方向規則（2026-08-29，COO-156）────────────────────────────────
 //
-// src/ 分四層，只能往下依賴：
+// src/ 分三層，只能往下依賴：
 //
-//   site  ─┐
-//          ├─→ player ──→ shared
-//   studio ┘
+//   studio ──→ player ──→ shared
+//
+// （官網首頁 2026-12 搬到獨立的 MiSheng-site repo，原本的 site 那一層跟著走了。
+//  它透過 submodule 引用這裡的 shared/，所以 shared 的 export 改名時要兩邊看。）
 //
 // 為什麼要用 lint 擋，而不是寫在文件裡：**沒有執行機制的規則會退化成「想到才做」。**
 // 實證就在這條規則誕生的原因裡——`shared/theme.js` 曾經 import `studio/flowLayout`
@@ -33,22 +34,15 @@ const layerBoundaries = [
   {
     files: ['src/player/**/*.{js,jsx}'],
     rules: layerRule(
-      ['**/studio/**', '**/site/**'],
-      'player 是要單獨 build 給使用者的那一層，不得依賴 studio（/create 工具）或 site（官網）。需要共用就往 shared/ 放。'
+      ['**/studio/**'],
+      'player 是要單獨 build 給使用者的那一層，不得依賴 studio（/create 工具）。需要共用就往 shared/ 放。'
     ),
   },
   {
     files: ['src/shared/**/*.{js,jsx}'],
     rules: layerRule(
-      ['**/player/**', '**/studio/**', '**/site/**'],
-      'shared 是最底層，不能知道自己被誰用。要用到上層的東西，代表那個東西應該搬進 shared。'
-    ),
-  },
-  {
-    files: ['src/site/**/*.{js,jsx}'],
-    rules: layerRule(
       ['**/player/**', '**/studio/**'],
-      '官網是靜態的介紹頁，不該把遊戲引擎或 /create 工具拖進它的 bundle。'
+      'shared 是最底層，不能知道自己被誰用。要用到上層的東西，代表那個東西應該搬進 shared。'
     ),
   },
 ]

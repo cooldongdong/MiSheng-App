@@ -33,6 +33,7 @@ const PAGE = 'var(--mui-palette-background-default)'; // 頁面底色：前後�
 const FEATURES = [
   {
     key: 'qr',
+    short: '掃碼',
     Icon: QrCode2RoundedIcon,
     title: '掃一下就開玩',
     note: '不用下載 App、不用註冊。QR code 印出來貼在現場，玩家拿手機一掃，遊戲直接在瀏覽器打開。',
@@ -40,6 +41,7 @@ const FEATURES = [
   },
   {
     key: 'props',
+    short: '道具',
     Icon: CameraAltRoundedIcon,
     title: '道具拿去對準現場',
     note: '相機套上你做的框，或把半透明的圖疊在相機畫面上，對準牆上的匾額、地上的紋路。現場本身就是謎題的一部分。',
@@ -53,6 +55,7 @@ const FEATURES = [
   },
   {
     key: 'hint',
+    short: '提示',
     Icon: TipsAndUpdatesRoundedIcon,
     title: '卡住了，提示自己會來',
     note: '提示可以設定進關幾分鐘後自動打開，導覽列冒出紅點提醒。卡關的隊伍不會一直卡在原地。',
@@ -66,6 +69,7 @@ const FEATURES = [
   },
   {
     key: 'similar',
+    short: '近似答案',
     Icon: SpellcheckRoundedIcon,
     title: '差一點的答案，有不一樣的回應',
     note: '玩家打了很接近的答案，跟他說差在哪裡，而不是一句「答錯了」。卡關的地方，變成引導的地方。',
@@ -97,6 +101,10 @@ const OnSite = () => {
   }, [i, auto, inView, reduce]);
 
   const f = FEATURES[i];
+  const pick = (n) => {
+    setI(n);
+    setAuto(false);
+  };
   // 提示那一項以外，導覽列的提示鈕掛著紅點：跟「自己會來」那句對得上
   const page = { ...f.page, badges: { hint: f.key === 'hint' ? 0 : 1 } };
 
@@ -134,8 +142,8 @@ const OnSite = () => {
           maxWidth: 1160,
           mx: 'auto',
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: '1fr auto' },
-          gap: { xs: 5, md: 8 },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) auto' },
+          gap: { xs: 4, md: 8 },
           alignItems: 'start',
         }}
       >
@@ -157,7 +165,7 @@ const OnSite = () => {
             component="ul"
             role="tablist"
             aria-label="為實境設計的功能"
-            sx={{ listStyle: 'none', p: 0, m: 0, mt: 5, maxWidth: 560 }}
+            sx={{ display: { xs: 'none', md: 'block' }, listStyle: 'none', p: 0, m: 0, mt: 5, maxWidth: 560 }}
           >
             {FEATURES.map(({ key, Icon, title, note }, n) => {
               const on = n === i;
@@ -168,10 +176,7 @@ const OnSite = () => {
                     type="button"
                     role="tab"
                     aria-selected={on}
-                    onClick={() => {
-                      setI(n);
-                      setAuto(false);
-                    }}
+                    onClick={() => pick(n)}
                     sx={{
                       all: 'unset',
                       boxSizing: 'border-box',
@@ -225,10 +230,79 @@ const OnSite = () => {
               );
             })}
           </Box>
+
+          {/* 窄螢幕：四顆圖示分頁＋一段固定高度的說明，手機緊接在下面。
+              桌機那種手風琴在手機上會讓說明一開一合，把下面的手機推上推下；
+              而且手機排在四項全部之後，讀完一項要往下捲才看得到它對應的畫面 */}
+          <Box sx={{ display: { xs: 'block', md: 'none' }, mt: 4, maxWidth: 560 }}>
+            <Box role="tablist" aria-label="為實境設計的功能" sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1 }}>
+              {FEATURES.map(({ key, Icon, short }, n) => {
+                const on = n === i;
+                return (
+                  <Box
+                    key={key}
+                    component="button"
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => pick(n)}
+                    sx={{
+                      all: 'unset',
+                      boxSizing: 'border-box',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 0.75,
+                      py: 1.25,
+                      borderRadius: '14px',
+                      fontSize: '0.8rem',
+                      fontWeight: on ? 800 : 600,
+                      color: on ? 'text.primary' : 'text.secondary',
+                      bgcolor: on ? tint('secondary', 0.16) : 'transparent',
+                      transition: 'background-color 200ms, color 200ms',
+                      '&:focus-visible': { outline: '2px solid', outlineColor: 'secondary.main' },
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: '12px',
+                        display: 'grid',
+                        placeItems: 'center',
+                        bgcolor: on ? 'secondary.main' : tint('secondary', 0.1),
+                        color: on ? 'secondary.contrastText' : 'secondary.main',
+                        transition: 'background-color 200ms, color 200ms',
+                      }}
+                    >
+                      <Icon sx={{ fontSize: 22 }} />
+                    </Box>
+                    {short}
+                  </Box>
+                );
+              })}
+            </Box>
+            {/* 說明疊在同一格裡、只顯示選中的那段：高度取最長的那段，切換時下面的手機不會跳 */}
+            <Box sx={{ display: 'grid', mt: 2.5 }}>
+              {FEATURES.map(({ key, title, note }, n) => (
+                <Box
+                  key={key}
+                  aria-hidden={n !== i}
+                  sx={{ gridArea: '1 / 1', opacity: n === i ? 1 : 0, transition: 'opacity 250ms' }}
+                >
+                  <Typography sx={{ fontWeight: 800, fontSize: '1.1rem', color: 'text.primary' }}>{title}</Typography>
+                  <Typography sx={{ mt: 0.75, color: 'text.secondary', lineHeight: 1.8, fontSize: '0.95rem' }}>
+                    {note}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Box>
         </Box>
 
         <Box sx={{ justifySelf: 'center', position: { md: 'sticky' }, top: { md: 96 } }}>
-          <PhoneFrame width={{ xs: 250, md: 280 }}>
+          <PhoneFrame width={{ xs: 'min(230px, 60vw)', md: 280 }}>
             {/* 不給 key：只讓遊戲區換頁，導覽列留在原地（PlayerScreen 裡照 model 淡入淡出）*/}
             <PlayerScreen page={page} />
           </PhoneFrame>

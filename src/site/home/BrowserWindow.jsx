@@ -49,7 +49,7 @@ const Window = ({ dark, title, children, bodySx }) => (
         {title}
       </Box>
     </Box>
-    <Box sx={{ p: { xs: 2, sm: 3 }, minHeight: 280, display: 'flex', flexDirection: 'column', justifyContent: 'center', ...bodySx }}>
+    <Box sx={{ p: { xs: 2, sm: 3 }, minHeight: { xs: 220, sm: 280 }, display: 'flex', flexDirection: 'column', justifyContent: 'center', ...bodySx }}>
       {children}
     </Box>
   </Box>

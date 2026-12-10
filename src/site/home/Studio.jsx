@@ -227,7 +227,7 @@ const Studio = () => {
           貼上連結，當場就能試玩。
         </Typography>
         <Typography sx={{ color: 'text.secondary', mt: 2, lineHeight: 1.9, maxWidth: 600 }}>
-          不用帳號、不用金鑰。改完試算表，重新整理就看到。右邊的流程圖點哪一格，遊戲就跳到哪一頁。
+          不用帳號、不用金鑰。改完試算表，重新整理就看到。流程圖點哪一格，遊戲就跳到哪一頁。
         </Typography>
 
         <Box sx={{ mt: 5 }}>
@@ -235,8 +235,10 @@ const Studio = () => {
             <Box
               sx={{
                 display: 'grid',
-                gridTemplateColumns: { xs: '1fr', md: '210px auto minmax(0, 1fr)' },
-                gap: { xs: 2, md: 3 },
+                // 窄螢幕只剩手機＋流程圖上下疊；手機縮到 180，兩樣加起來差不多一屏，
+                // 點流程圖的時候還看得到上面的手機在換頁。平板寬度就並排
+                gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'auto minmax(0, 1fr)', md: '210px auto minmax(0, 1fr)' },
+                gap: { xs: 1.5, md: 3 },
                 alignItems: 'center',
               }}
             >
@@ -276,7 +278,7 @@ const Studio = () => {
 
               {/* 中：遊戲 */}
               <Box sx={{ justifySelf: 'center' }}>
-                <PhoneFrame width={{ xs: 220, md: 240 }}>
+                <PhoneFrame width={{ xs: 180, sm: 210, md: 240 }}>
                   <PlayerScreen page={node.page} />
                 </PhoneFrame>
               </Box>

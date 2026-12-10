@@ -395,7 +395,7 @@ const HowTo = () => {
           sx={{
             mt: 5,
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1.15fr' },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1.15fr)' },
             gap: { xs: 4, md: 8 },
             alignItems: 'start',
           }}
@@ -471,8 +471,8 @@ const HowTo = () => {
             })}
           </Box>
 
-          {/* 視窗：演目前這一步 */}
-          <Box sx={{ minWidth: 0 }}>
+          {/* 視窗：演目前這一步。窄螢幕放在步驟上面：步驟會一開一合，視窗在上面就不會被推著跑 */}
+          <Box sx={{ minWidth: 0, order: { xs: -1, md: 0 } }}>
             {path === 'sheet' ? (
               <Window title={BROWSER[step].url}>
                 <AnimatePresence mode="wait" initial={false}>

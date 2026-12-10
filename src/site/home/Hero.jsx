@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography, useMediaQuery } from '@mui/material';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { AnimatePresence, motion, useReducedMotion, useScroll } from 'motion/react';
 import MiniSheet from './MiniSheet';
@@ -20,6 +20,12 @@ import PaperClouds from './PaperClouds';
 const COLUMNS = [
   { key: 'model', width: '6.4em' },
   { key: 'speaker', width: '7em' },
+  { key: 'text', width: '1fr' },
+];
+// 手機：前兩欄收窄一點，把寬度讓給 text；再窄就會把「謎之音」「model」截成刪節號
+const COLUMNS_XS = [
+  { key: 'model', width: '5.8em' },
+  { key: 'speaker', width: '6.8em' },
   { key: 'text', width: '1fr' },
 ];
 const ROWS = [
@@ -192,6 +198,7 @@ const Morph = () => {
   }, [phase, i]);
 
   const shown = PLAY[screen].cells;
+  const narrow = useMediaQuery((t) => t.breakpoints.down('sm'));
 
   const legend = (
     <AnimatePresence mode="wait" initial={false}>
@@ -199,15 +206,16 @@ const Morph = () => {
         <Box component="span" sx={{ color: 'secondary.main', fontWeight: 800 }}>
           第 {PLAY[screen].rowNo} 列
         </Box>
-        ，就是玩家看到的這一頁 →
+        ，就是玩家看到的這一頁 {narrow ? '↓' : '→'}
       </motion.div>
     </AnimatePresence>
   );
 
   // 構圖：sm 以上兩張紙左右並排，手機壓住試算表的右緣、垂直置中——
   // 表 → 手機的方向跟紙條飛的方向一致，也跟閱讀方向一致。
-  // 原本是上下疊，手機放大之後整組變得又瘦又高，試算表縮在左上角，看起來像兩樣不相干的東西。
-  // 窄螢幕放不下並排，才退回上下疊。
+  // 窄螢幕放不下並排，改成表在上、手機在下：圖例夾在兩者中間、箭頭朝下，
+  // 紙條一樣是從表往下飛進手機。原本手機是靠右、壓住表的下半，圖例塞在手機左邊一條窄縫裡，
+  // 表被擋掉兩列，圖例一行只放得下四個字。
   return (
     <Box
       ref={box}
@@ -216,32 +224,41 @@ const Morph = () => {
       sx={{
         position: 'relative',
         width: '100%',
-        maxWidth: { xs: 360, sm: 640 },
+        maxWidth: { xs: 420, sm: 640 },
         mx: 'auto',
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) auto' },
+        // xs 也要 minmax(0, …)：試算表底下那排分頁籤不換行，會把這一欄撐得比螢幕寬
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) auto' },
         alignItems: 'center',
       }}
     >
-      {/* 後面那張紙：試算表，歪一點；右邊多伸 56px 進手機底下 */}
+      {/* 後面那張紙：試算表，歪一點；sm 以上右邊多伸 56px 進手機底下 */}
       <Box
         sx={{
           gridRow: 1,
           gridColumn: 1,
           mr: { sm: '-56px' },
-          rotate: '-2deg',
+          rotate: { xs: '-1deg', sm: '-2deg' },
           position: 'relative',
           zIndex: 1,
         }}
       >
         <MiniSheet
           id="hero"
-          columns={COLUMNS}
+          columns={narrow ? COLUMNS_XS : COLUMNS}
           rows={ROWS}
           active={PLAY[i].rowNo}
           sx={{ boxShadow: '0 18px 40px -24px rgba(38,50,56,.45)' }}
         />
-        <Box sx={{ display: { xs: 'none', sm: 'block' }, mt: 2.5, pr: '72px', fontSize: '0.85rem', color: 'text.secondary' }}>
+        <Box
+          sx={{
+            mt: { xs: 1.5, sm: 2.5 },
+            pr: { sm: '72px' },
+            textAlign: { xs: 'center', sm: 'left' },
+            fontSize: '0.85rem',
+            color: 'text.secondary',
+          }}
+        >
           {legend}
         </Box>
       </Box>
@@ -251,34 +268,17 @@ const Morph = () => {
         sx={{
           gridRow: { xs: 2, sm: 1 },
           gridColumn: { xs: 1, sm: 2 },
-          justifySelf: { xs: 'end', sm: 'auto' },
-          mt: { xs: '-14px', sm: 0 },
-          mr: { xs: 1, sm: 0 },
+          justifySelf: { xs: 'center', sm: 'auto' },
+          mt: { xs: 1.5, sm: 0 },
           rotate: '2deg',
           position: 'relative',
           zIndex: 2,
         }}
       >
         {/* 寬度用 dvh 封頂：矮螢幕上手機不會比一屏還高 */}
-        <PhoneFrame width={{ xs: 230, sm: 'min(290px, 34dvh)' }}>
+        <PhoneFrame width={{ xs: 'min(240px, 62vw)', sm: 'min(290px, 34dvh)' }}>
           <PlayerScreen page={{ model: 'Talk', speaker: shown.speaker, text: shown.text }} typewriter={!reduce} />
         </PhoneFrame>
-      </Box>
-
-      {/* 窄螢幕：圖例放在手機左邊的空位 */}
-      <Box
-        sx={{
-          display: { xs: 'block', sm: 'none' },
-          position: 'absolute',
-          left: 4,
-          bottom: 120,
-          maxWidth: 96,
-          fontSize: '0.8rem',
-          lineHeight: 1.6,
-          color: 'text.secondary',
-        }}
-      >
-        {legend}
       </Box>
 
       {/* 飛行中的紙條 */}
@@ -304,7 +304,7 @@ const Hero = () => {
         display: 'flex',
         alignItems: 'center',
         px: 2,
-        pt: { xs: 10, md: 8 },
+        pt: { xs: 12, md: 8 },
         pb: { xs: 16, md: 18 },
       }}
     >
@@ -316,7 +316,8 @@ const Hero = () => {
           maxWidth: 1160,
           mx: 'auto',
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: '1fr 1.15fr' },
+          // minmax(0, …)：不然窄螢幕上這一欄會被試算表、按鈕的最小寬度撐出畫面外
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) minmax(0, 1.15fr)' },
           alignItems: 'center',
           gap: { xs: 6, lg: 4 },
         }}
@@ -331,10 +332,11 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8, duration: 0.6 }}
           >
-            <Typography sx={{ color: 'text.secondary', fontSize: '1.1rem', mt: 3, lineHeight: 1.9, maxWidth: 480 }}>
+            <Typography sx={{ color: 'text.secondary', fontSize: { xs: '1rem', sm: '1.1rem' }, mt: 3, lineHeight: 1.9, maxWidth: 480 }}>
               試算表的一列，就是遊戲的一個畫面。填好、貼上連結，手機掃一下就能玩。
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 4 }}>
+            {/* 手機上兩顆按鈕並排、各佔一半：直著疊兩顆滿版膠囊，第一屏就只剩按鈕 */}
+            <Stack direction="row" spacing={1.5} sx={{ mt: 4, '& > *': { flex: { xs: 1, sm: 'none' } } }}>
               <Button
                 href="/create"
                 variant="contained"
@@ -342,11 +344,12 @@ const Hero = () => {
                 endIcon={<ArrowForwardRoundedIcon />}
                 sx={{
                   borderRadius: 99,
-                  px: 3.5,
+                  px: { xs: 2, sm: 3.5 },
                   py: 1.4,
                   textTransform: 'none',
                   fontSize: '1rem',
                   fontWeight: 700,
+                  whiteSpace: 'nowrap',
                   boxShadow: 'none',
                   '&:active': { transform: 'translateY(1px)' },
                 }}
@@ -359,11 +362,12 @@ const Hero = () => {
                 size="large"
                 sx={{
                   borderRadius: 99,
-                  px: 3.5,
+                  px: { xs: 2, sm: 3.5 },
                   py: 1.4,
                   textTransform: 'none',
                   fontSize: '1rem',
                   fontWeight: 700,
+                  whiteSpace: 'nowrap',
                   color: 'text.primary',
                   borderColor: 'divider',
                   '&:hover': { borderColor: 'text.secondary' },

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Box, Menu, MenuItem, Stack, Typography } from '@mui/material';
+import { Box, Menu, MenuItem, Stack, Typography, useMediaQuery } from '@mui/material';
 import { keyframes } from '@mui/material/styles';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
@@ -41,6 +41,12 @@ const MISTAKES = [
 const COLUMNS = [
   { key: 'model', width: '7.5em' },
   { key: 'speaker', width: '7.5em' },
+  { key: 'text', width: '1fr' },
+];
+// 手機上那兩欄收窄：原本 text 欄只剩一百出頭 px，一句對白看不到一半
+const COLUMNS_XS = [
+  { key: 'model', width: '6.6em' },
+  { key: 'speaker', width: '6em' },
   { key: 'text', width: '1fr' },
 ];
 
@@ -116,6 +122,7 @@ const Playground = () => {
   const errors = issues.filter((it) => it.level === 'error');
   const flagged = new Set(errors.map((it) => `${it.row}.${it.column}`));
   const broken = errors.length > 0;
+  const narrow = useMediaQuery((t) => t.breakpoints.down('sm'));
 
   const rows = [
     { rowNo: 2, cells: { model: 'GameStart', speaker: '', text: '' } },
@@ -204,12 +211,16 @@ const Playground = () => {
           mx: 'auto',
           display: 'grid',
           // 手機在左：hero 的手機在右，這段交替
-          gridTemplateColumns: { xs: '1fr', md: 'auto 1fr' },
-          gap: { xs: 5, md: 8 },
+          // 桌機：手機一欄跨兩列；窄螢幕：表 → 手機 → 填錯的示範。
+          // 原本窄螢幕上手機排在整段最後面，改完一格要往下捲六百 px 才看得到結果
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr)' },
+          gridTemplateRows: { md: 'auto 1fr' },
+          columnGap: 8,
+          rowGap: { xs: 5, md: 0 },
           alignItems: 'start',
         }}
       >
-        <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, gridColumn: { md: 2 }, gridRow: { md: 1 } }}>
           <Eyebrow section="how" />
           <Typography
             component="h2"
@@ -240,12 +251,12 @@ const Playground = () => {
           </Stack>
           <MiniSheet
             id="pg"
-            columns={COLUMNS}
+            columns={narrow ? COLUMNS_XS : COLUMNS}
             rows={rows}
             active={ROW}
             renderCell={renderCell}
             cellSx={cellSx}
-            sx={{ mt: 2.5, maxWidth: '38em', fontSize: { xs: '0.85rem', sm: '1.05rem' } }}
+            sx={{ mt: 2.5, maxWidth: '38em', fontSize: { xs: '0.8rem', sm: '1.05rem' } }}
           />
 
           {/* speaker 的選單：選項＝character 表裡的名字，跟 Google 試算表「資料驗證」的下拉一樣只能選表裡有的 */}
@@ -300,11 +311,13 @@ const Playground = () => {
               );
             })}
           </Menu>
+        </Box>
 
-          {/* 填錯的示範 */}
+        {/* 填錯的示範 */}
+        <Box sx={{ minWidth: 0, gridColumn: { md: 2 }, gridRow: { md: 2 } }}>
           <Box
             sx={{
-              mt: 5,
+              mt: { md: 5 },
               pt: 3,
               borderTop: '1px solid',
               borderColor: 'divider',
@@ -406,12 +419,13 @@ const Playground = () => {
         <Box
           sx={{
             justifySelf: 'center',
-            order: { md: -1 },
+            gridColumn: { md: 1 },
+            gridRow: { xs: 2, md: '1 / span 2' },
             position: { md: 'sticky' },
             top: { md: 96 },
           }}
         >
-          <PhoneFrame width={{ xs: 250, sm: 280 }}>
+          <PhoneFrame width={{ xs: 'min(220px, 58vw)', sm: 280 }}>
             <PlayerScreen page={{ model: 'Talk', speaker: cells.speaker, text: cells.text }} typewriter={false} />
             <AnimatePresence>
               {broken && (
@@ -447,7 +461,7 @@ const Playground = () => {
                     >
                       不會丟一個白畫面給你。
                       <br />
-                      錯在哪一格，左邊寫著。
+                      錯在哪一格，表上標出來了。
                     </Box>
                   </motion.div>
                 </Box>

@@ -57,18 +57,19 @@ const Outro = () => {
             sx={{ fontWeight: 900, fontSize: { xs: '2rem', md: '3.2rem' }, mt: 2, color: 'text.primary', lineHeight: 1.3 }}
           >
             下一個謎題，
-            <Box component="span" sx={{ color: 'secondary.main' }}>
+            {/* 窄螢幕整句換行，不然會剩一個「出。」掉到下一行 */}
+            <Box component="span" sx={{ color: 'secondary.main', display: { xs: 'block', sm: 'inline' } }}>
               由你來出。
             </Box>
           </Typography>
           <Typography sx={{ color: 'text.secondary', mt: 2, lineHeight: 1.9 }}>打開試算表，填下第一句對白。</Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="center" sx={{ mt: 4 }}>
+          <Stack direction="row" spacing={1.5} justifyContent="center" sx={{ mt: 4, '& > *': { flex: { xs: 1, sm: 'none' } } }}>
             <Button
               href="/create"
               variant="contained"
               size="large"
               endIcon={<ArrowForwardRoundedIcon />}
-              sx={{ borderRadius: 99, px: 3.5, py: 1.4, textTransform: 'none', fontSize: '1rem', fontWeight: 700, boxShadow: 'none' }}
+              sx={{ borderRadius: 99, px: { xs: 2, sm: 3.5 }, py: 1.4, textTransform: 'none', fontSize: '1rem', fontWeight: 700, whiteSpace: 'nowrap', boxShadow: 'none' }}
             >
               開始做遊戲
             </Button>
@@ -78,11 +79,12 @@ const Outro = () => {
               size="large"
               sx={{
                 borderRadius: 99,
-                px: 3.5,
+                px: { xs: 2, sm: 3.5 },
                 py: 1.4,
                 textTransform: 'none',
                 fontSize: '1rem',
                 fontWeight: 700,
+                whiteSpace: 'nowrap',
                 color: 'text.primary',
                 borderColor: 'divider',
                 '&:hover': { borderColor: 'text.secondary' },

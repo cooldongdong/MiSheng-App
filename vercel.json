@@ -1,3 +1,10 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "https://misheng-site.vercel.app/" },
+    { "source": "/_astro/:path*", "destination": "https://misheng-site.vercel.app/_astro/:path*" },
+    { "source": "/og.png", "destination": "https://misheng-site.vercel.app/og.png" },
+    { "source": "/sitemap-index.xml", "destination": "https://misheng-site.vercel.app/sitemap-index.xml" },
+    { "source": "/sitemap-0.xml", "destination": "https://misheng-site.vercel.app/sitemap-0.xml" }
+  ]
 }

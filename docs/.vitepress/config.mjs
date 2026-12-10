@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress';
+import { SITE_URL } from '../../src/shared/siteUrl.js';
 
 // 謎生的文件站。
 //
@@ -25,6 +26,8 @@ export default defineConfig({
   outDir: '../public/docs',
 
   cleanUrls: true,
+  // 產生 /docs/sitemap.xml；主站的 robots.txt 會指到它（見 vite/siteSeo.js）
+  sitemap: { hostname: `${SITE_URL}/docs/` },
   lastUpdated: false,
   // 死連結要在 build 時就吵，不要等到有人點下去才發現
   // ——這份文件才剛因為 GitHub 停權踩過一次

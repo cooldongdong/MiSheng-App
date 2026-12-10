@@ -88,6 +88,21 @@ git commit -am "chore: bump demo game submodule"
 > submodule 最常見的失敗不是壞掉，是**忘記做上面這步**——遊戲明明改了，
 > 線上卻沒變。症狀是「沒反應」而不是報錯，所以會找很久。
 
+**反過來也會壞：指標指向一顆沒推上 demo 遊戲 repo 的 commit。** 在本機改了 demo
+遊戲、commit 了、回來更新指標，卻忘了推 demo 遊戲那邊——你的電腦上一切正常，
+但任何人（包括部署平台）clone 都拉不到。**順序是先推 demo 遊戲，再更新指標。**
+
+**build 時少了 demo 遊戲會怎樣**（`vite/requireDemoGame.js`）：
+
+| 在哪 build | 結果 |
+|---|---|
+| 本機（沒有 `CI` 環境變數） | 印警告，build 照樣成功——只改 `/create` 不需要 demo |
+| 部署平台（`CI` 有設） | **build 失敗**，部署停在上一個好的版本，不會上線一個空的 `/demo` |
+
+> 2026-12 實際發生過：指標指向一顆只在本機的 commit，部署平台只印一行
+> `Failed to fetch one or more git submodules` 的 warning，部署是綠的，
+> 線上 `/demo` 空了不知道多久。這個檢查就是把那行 warning 變成紅燈。
+
 ## Commit 與 PR 的語言慣例
 
 **分層的，不是二選一：**

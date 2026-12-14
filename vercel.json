@@ -1,5 +1,9 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/sheet/:path*", "destination": "/docs/sheet/:path*", "permanent": true },
+    { "source": "/publish/:path*", "destination": "/docs/publish/:path*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/", "destination": "https://misheng-site.vercel.app/" },
     { "source": "/_astro/:path*", "destination": "https://misheng-site.vercel.app/_astro/:path*" },

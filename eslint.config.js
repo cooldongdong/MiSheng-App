@@ -53,7 +53,10 @@ export default [
   // .vercel/output/ 被當成專案的一部分在 lint——233 個 error 全來自那裡。
   // 這件事讓 `npm run lint` 長期是紅的，而**一條紅了很久的 lint 等於沒有 lint**：
   // 真正該擋下來的新錯誤會淹沒在噪音裡（本檔底下那組依賴方向規則正是靠它把關）。
-  { ignores: ['dist', 'dist-player', 'dist-ssr', '.vercel', 'src/gameFile'] },
+  //
+  // public/docs 是同一種病：VitePress 的 outDir（見 docs/.vitepress/config），
+  // 已經 gitignore，但 lint 不看 .gitignore，359 個 error 全來自那裡。
+  { ignores: ['dist', 'dist-player', 'dist-ssr', '.vercel', 'src/gameFile', 'public/docs'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -84,8 +87,10 @@ export default [
     },
   },
   // CLI 腳本跑在 Node，不是瀏覽器——沒有這塊的話 process / console 全部 no-undef
+  // vite／eslint 的設定檔與 vite/ 底下的 plugin 也一樣跑在 Node（例如 vite.config.js
+  // 讀 process.env.VITE_MOBILE）
   {
-    files: ['scripts/**/*.js'],
+    files: ['scripts/**/*.js', 'vite/**/*.js', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
   ...layerBoundaries,
